@@ -25,12 +25,12 @@ Windows. `Alt` is Option on macOS. `tog:` toggles a layer and `to:` switches
 to the named base layer.
 
 <!-- BEGIN GENERATED KEYMAPS -->
-<!-- Keymap sources SHA-256 7c00d7647054f17325809f3b53f5a877462422dfbc5a68f36d7596a3b7fea565 -->
+<!-- Keymap sources SHA-256 e1c696802bf658761722fc8ec694e215e30c409fb8232471711ae6e22511648c -->
 
 | Keyboard | Home-row hold | Tab/Numbers hold | Enter/Symbols hold |
 | --- | ---: | ---: | ---: |
 | Corne-ish Zen v2 | 225 ms | 125 ms | 95 ms |
-| YU-WC46 | 225 ms | 125 ms | 95 ms |
+| YU-WC46 | 150 ms | 125 ms | 95 ms |
 
 The YU receiver uses 30 ms for home-row tap macros and 30 ms for the Enter macro. Its global tap-code delay is 10 ms. The Zen uses native ZMK hold-tap.
 
