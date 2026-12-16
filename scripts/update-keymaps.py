@@ -150,14 +150,15 @@ def timing_summary(source, profile):
     left_term = milliseconds([left and left[-1]])
     right_term = milliseconds([right and right[-1]])
     home_pulses = milliseconds(pulse(action[0]) for action in home)
-    enter_pulse = milliseconds([right and pulse(right[0])])
+    enter_pulse = pulse(right[0]) if right else None
+    enter_macro = f" and {enter_pulse} ms for the Enter macro" if enter_pulse is not None else ""
     return [
         "| Keyboard | Home-row hold | Tab/Numbers hold | Enter/Symbols hold |",
         "| --- | ---: | ---: | ---: |",
         f"| Corne-ish Zen v2 | {term('home_row')} ms | {term('numbers_tap')} ms | {term('symbols_tap')} ms |",
         f"| YU-WC46 | {home_terms} | {left_term} | {right_term} |",
         "",
-        f"The YU receiver uses {home_pulses} for home-row tap macros and {enter_pulse} for the Enter macro. "
+        f"The YU receiver uses {home_pulses} for home-row tap macros{enter_macro}. "
         f"Its global tap-code delay is {profile['settings']['18']} ms. "
         "The Zen uses native ZMK hold-tap.",
     ]
@@ -166,25 +167,34 @@ def timing_summary(source, profile):
 def render():
     source = (ROOT / "config/corneish_zen.keymap").read_text()
     profile = json.loads((ROOT / "vial/yu-wc46.vil").read_text())
-    if len(profile["layout"]) != len(LAYERS):
-        raise ValueError(f"Expected {len(LAYERS)} Vial layers, got {len(profile['layout'])}")
+    layout = profile["layout"]
+    if len(layout) != len(LAYERS):
+        raise ValueError(f"Expected {len(LAYERS)} Vial layers, got {len(layout)}")
+    yu_has_bindings = [any(code not in (-1, "KC_TRNS") for row in layer for code in row) for layer in layout]
     fingerprint = hashlib.sha256((source + "\n" + json.dumps(profile, sort_keys=True)).encode()).hexdigest()
-    output = [START, f"<!-- Keymap sources SHA-256 {fingerprint} -->", "", *timing_summary(source, profile), ""]
-    for layer, node, name in zip(profile["layout"], LAYER_KEYS, LAYERS):
+    output = [
+        START, f"<!-- Keymap sources SHA-256 {fingerprint} -->", "",
+        "| Layer | Corne-ish Zen v2 | YU-WC46 |",
+        "| --- | --- | --- |",
+        *(f"| {name} | Yes | {'Yes' if available else '—'} |" for name, available in zip(LAYERS, yu_has_bindings)),
+        "", *timing_summary(source, profile), "",
+    ]
+    for layer, node, name, available in zip(layout, LAYER_KEYS, LAYERS, yu_has_bindings):
         bindings = re.search(rf"^        {node} \{{.*?\bbindings = <([^>]+)>;", source, re.M | re.S)
         if bindings is None:
             raise ValueError(f"Missing Zen layer {node}")
         zen = unpack_rows([zmk_action(binding.strip()) for binding in re.findall(r"&[^&]+", bindings[1])])
         yu = [[vial_action(layer[row][col], profile) for row, col in positions] for positions in YU_ROWS]
-        extras = [vial_action(layer[row][col], profile) for row, col in YU_EXTRAS]
         output.extend((f"<details><summary>{name}</summary>", ""))
-        if zen == yu:
-            output.extend(("Both keyboards", "", "```text", ascii_map(zen), "```", ""))
-        else:
-            for label, rows in (("Corne-ish Zen v2", zen), ("YU-WC46", yu)):
-                output.extend((label, "", "```text", ascii_map(rows), "```", ""))
-        output.append(f"YU extra buttons (left upper/lower, right upper/lower) `[{extras[0]}] [{extras[1]}]    [{extras[2]}] [{extras[3]}]`")
-        output.extend(("", "</details>", ""))
+        maps = (("Corne-ish Zen v2", zen),)
+        if available:
+            maps = (("Both keyboards", zen),) if zen == yu else (*maps, ("YU-WC46", yu))
+        for label, rows in maps:
+            output.extend((label, "", "```text", ascii_map(rows), "```", ""))
+        if available:
+            extras = [vial_action(layer[row][col], profile) for row, col in YU_EXTRAS]
+            output.extend((f"YU extra buttons (left upper/lower, right upper/lower) `[{extras[0]}] [{extras[1]}]    [{extras[2]}] [{extras[3]}]`", ""))
+        output.extend(("</details>", ""))
     return "\n".join((*output, END))
 
 
