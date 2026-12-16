@@ -6,7 +6,7 @@
       ["KC_ESCAPE", "TD(0)", "KC_W", "KC_E", "KC_R", "KC_T", "KC_LSFT", "KC_Y", "KC_U", "KC_I", "KC_O", "KC_P"],
       ["LALT(KC_TAB)", "TD(5)", "TD(4)", "TD(6)", "TD(7)", "KC_G", "KC_NO", "KC_H", "TD(8)", "TD(9)", "TD(10)", "TD(11)"],
       ["MO(2)", "KC_Z", "KC_X", "KC_C", "KC_V", "KC_B", -1, "KC_N", "KC_M", "KC_COMMA", "KC_DOT", "KC_SLASH"],
-      ["KC_NO", "MO(7)", -1, "KC_LSFT", "KC_SPACE", "KC_TAB", "KC_ENTER", "KC_BSPACE", "KC_LSFT", "KC_NO", "MO(4)", "MO(3)"]
+      ["KC_NO", "KC_NO", -1, "KC_LSFT", "KC_SPACE", "KC_TAB", "KC_ENTER", "KC_BSPACE", "KC_LSFT", "KC_NO", "MO(4)", "MO(3)"]
     ],
     [
       ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
@@ -45,8 +45,8 @@
       ["KC_TRNS", "KC_TRNS", -1, "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"]
     ],
     [
-      ["KC_TRNS", "LALT(LSFT(KC_1))", "LALT(LSFT(KC_2))", "LALT(LSFT(KC_3))", "LALT(LSFT(KC_4))", "LALT(LSFT(KC_5))", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
-      ["KC_TRNS", "LALT(LSFT(KC_6))", "LALT(LSFT(KC_7))", "LALT(LSFT(KC_8))", "LALT(LSFT(KC_9))", "LALT(LSFT(KC_0))", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
+      ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
+      ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
       ["KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", -1, "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"],
       ["KC_TRNS", "KC_TRNS", -1, "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS", "KC_TRNS"]
     ]

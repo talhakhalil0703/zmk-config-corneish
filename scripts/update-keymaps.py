@@ -8,9 +8,10 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-LAYERS = ("Mac", "Windows", "Numbers", "Symbols", "Function", "Gaming", "Workspace", "Move window")
-LAYER_KEYS = ("MacOS", "Windows", "numbers", "symbols", "function", "gaming_layer", "MoveToWorkspace", "MoveWindowToWS")
-LAYER_LABELS = ("Mac", "Win", "Num", "Sym", "Fn", "Game", "Work", "Move")
+LAYERS = ("Mac", "Windows", "Numbers", "Symbols", "Function", "Gaming")
+LAYER_KEYS = ("MacOS", "Windows", "numbers", "symbols", "function", "gaming_layer")
+LAYER_LABELS = ("Mac", "Win", "Num", "Sym", "Fn", "Game")
+YU_LAYER_COUNT = 8
 ROW_SIZES = (12, 12, 12, 6)
 YU_ROWS = [
     [(row, col) for col in (*range(6), *range(7, 12))] + [(3, 9 + row)]
@@ -40,7 +41,6 @@ KEYS = {
     "LA": "Alt", "LC": "Ctrl", "LS": "Shift", "LG": "GUI", "LCG": "Ctrl+GUI",
 }
 ZMK_HOLDS = {"q_escape", "home_row"}
-ZMK_LAYER_HOLDS = {"numbers_tap", "symbols_tap", "workspace_tap"}
 
 
 def key_name(code):
@@ -59,8 +59,6 @@ def zmk_action(binding):
         return key_name(args[0])
     if behavior in ZMK_HOLDS:
         return f"{key_name(args[1])}/{key_name(args[0])}"
-    if behavior in ZMK_LAYER_HOLDS:
-        return f"{key_name(args[1])}/{LAYER_LABELS[int(args[0])]}"
     if behavior in ("mo", "tog", "to"):
         label = LAYER_LABELS[int(args[0])]
         return label if behavior == "mo" else f"{behavior}:{label}"
@@ -124,9 +122,6 @@ def ascii_map(rows):
 
 
 def timing_summary(source, profile):
-    def term(name):
-        return int(re.search(rf"{name}:.*?tapping-term-ms = <(\d+)>;", source, re.S)[1])
-
     def dance(code):
         match = re.fullmatch(r"TD\((\d+)\)", str(code))
         return profile["tap_dance"][int(match[1])] if match else None
@@ -140,25 +135,21 @@ def timing_summary(source, profile):
         return ", ".join(f"{value} ms" for value in values) or "—"
 
     rows = profile["layout"][0]
-    left, right = (dance(rows[3][col]) for col in (5, 6))
     home = [
         action
         for row, col in YU_ROWS[1]
         if (action := dance(rows[row][col])) and not str(action[1]).startswith("MO(")
     ]
     home_terms = milliseconds(action[-1] for action in home)
-    left_term = milliseconds([left and left[-1]])
-    right_term = milliseconds([right and right[-1]])
     home_pulses = milliseconds(pulse(action[0]) for action in home)
-    enter_pulse = pulse(right[0]) if right else None
-    enter_macro = f" and {enter_pulse} ms for the Enter macro" if enter_pulse is not None else ""
+    zen_term = re.search(r"home_row:.*?tapping-term-ms = <(\d+)>;", source, re.S)[1]
     return [
-        "| Keyboard | Home-row hold | Tab/Numbers hold | Enter/Symbols hold |",
-        "| --- | ---: | ---: | ---: |",
-        f"| Corne-ish Zen v2 | {term('home_row')} ms | {term('numbers_tap')} ms | {term('symbols_tap')} ms |",
-        f"| YU-WC46 | {home_terms} | {left_term} | {right_term} |",
+        "| Keyboard | Home-row hold |",
+        "| --- | ---: |",
+        f"| Corne-ish Zen v2 | {zen_term} ms |",
+        f"| YU-WC46 | {home_terms} |",
         "",
-        f"The YU receiver uses {home_pulses} for home-row tap macros{enter_macro}. "
+        f"The YU receiver uses {home_pulses} for home-row tap macros. "
         f"Its global tap-code delay is {profile['settings']['18']} ms. "
         "The Zen uses native ZMK hold-tap.",
     ]
@@ -168,9 +159,11 @@ def render():
     source = (ROOT / "config/corneish_zen.keymap").read_text()
     profile = json.loads((ROOT / "vial/yu-wc46.vil").read_text())
     layout = profile["layout"]
-    if len(layout) != len(LAYERS):
-        raise ValueError(f"Expected {len(LAYERS)} Vial layers, got {len(layout)}")
+    if len(layout) != YU_LAYER_COUNT:
+        raise ValueError(f"Expected {YU_LAYER_COUNT} Vial layers, got {len(layout)}")
     yu_has_bindings = [any(code not in (-1, "KC_TRNS") for row in layer for code in row) for layer in layout]
+    if any(yu_has_bindings[len(LAYERS):]):
+        raise ValueError("Vial has bindings outside the documented layers")
     fingerprint = hashlib.sha256((source + "\n" + json.dumps(profile, sort_keys=True)).encode()).hexdigest()
     output = [
         START, f"<!-- Keymap sources SHA-256 {fingerprint} -->", "",
